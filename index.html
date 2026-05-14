@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+name="viewport"
+content="width=device-width, initial-scale=1.0"
+/>
+
+<title>Micheladas Rockeritos</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<link
+rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+/>
+
+<link
+href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&display=swap"
+rel="stylesheet"
+/>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Lexend',sans-serif;
+    -webkit-tap-highlight-color:transparent;
+}
+
+html,
+body{
+    background:#020617;
+    color:white;
+    overflow-x:hidden;
+    -webkit-overflow-scrolling:touch;
+    scroll-behavior:smooth;
+    touch-action:pan-y;
+}
+
+body{
+    min-height:100vh;
+    padding-bottom:100px;
+}
+
+button,
+input,
+select{
+    outline:none;
+    border:none;
+    touch-action:manipulation;
+}
+
+input,
+select{
+    user-select:text;
+}
+
+.tab{
+    display:none;
+    animation:fade .2s ease;
+}
+
+.tab.active{
+    display:block;
+}
+
+@keyframes fade{
+    from{
+        opacity:0;
+        transform:translateY(5px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+.card{
+    background:#0f172a;
+    border:1px solid rgba(255,255,255,.05);
+    border-radius:24px;
+}
+
+.card-soft{
+    background:#111827;
+    border:1px solid rgba(255,255,255,.05);
+    border-radius:20px;
+}
+
+.nav-active{
+    background:#dc2626;
+    color:white;
+}
+
+.modal{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.7);
+    z-index:999;
+    display:none;
+    align-items:flex-end;
+    justify-content:center;
+}
+
+.modal.active{
+    display:flex;
+}
+
+.modal-content{
+    width:100%;
+    max-width:500px;
+    background:#0f172a;
+    border-radius:28px 28px 0 0;
+    padding:25px;
+    animation:up .2s ease;
+}
+
+@keyframes up{
+    from{
+        transform:translateY(100%);
+    }
+    to{
+        transform:translateY(0);
+    }
+}
+
+.scroll-hide::-webkit-scrollbar{
+    display:none;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- HEADER -->
+
+<header class="sticky top-0 z-50 bg-slate-950 border-b border-slate-800 px-5 py-4 flex justify-between items-center">
+
+    <div>
+
+        <h1 class="text-2xl font-black text-red-500">
+            MICHELADAS
+            <span class="text-white font-light">
+                ROCKERITOS
+            </span>
+        </h1>
+
+        <p
+        id="current-date"
+        class="text-[11px] text-slate-500 uppercase tracking-widest mt-1"
+        ></p>
+
+    </div>
+
+    <button
+    onclick="shareMenuWhatsApp()"
+    class="bg-emerald-600 px-4 py-3 rounded-2xl text-sm font-bold"
+    >
+        <i class="fab fa-whatsapp"></i>
+    </button>
+
+</header>
+
+<!-- VENTAS -->
+
+<section id="tab-ventas" class="tab active p-4 space-y-4">
+
+    <div class="card p-4">
+
+        <p class="text-xs text-slate-400 uppercase tracking-widest mb-2">
+            Número WhatsApp
+        </p>
+
+        <input
+        type="number"
+        id="client-number"
+        placeholder="5215512345678"
+        class="w-full bg-slate-800 rounded-2xl px-4 py-4 text-lg"
+        >
+
+    </div>
+
+    <!-- MENU -->
+
+    <div id="menu-container" class="space-y-5"></div>
+
+    <!-- PEDIDO -->
+
+    <div class="card p-5">
+
+        <div class="flex justify-between items-center mb-4">
+
+            <h2 class="font-black text-lg">
+                Pedido
+            </h2>
+
+            <button
+            onclick="clearOrder()"
+            class="text-red-400 text-sm"
+            >
+                Vaciar
+            </button>
+
+        </div>
+
+        <div
+        id="order-list"
+        class="space-y-2 max-h-72 overflow-y-auto scroll-hide"
+        >
+
+            <p class="text-center text-slate-500 py-6">
+                Selecciona productos
+            </p>
+
+        </div>
+
+        <div class="border-t border-slate-800 mt-5 pt-5">
+
+            <div class="flex justify-between items-center">
+
+                <p class="text-slate-400 uppercase tracking-widest text-xs">
+                    Total
+                </p>
+
+                <h1
+                id="order-total"
+                class="text-4xl font-black"
+                >
+                    $0
+                </h1>
+
+            </div>
+
+            <div class="mt-5">
+
+                <input
+                type="number"
+                id="cash-input"
+                placeholder="Cliente paga con..."
+                class="w-full bg-slate-800 rounded-2xl px-4 py-4 text-2xl font-black"
+                >
+
+            </div>
+
+            <div class="flex justify-between items-center mt-4">
+
+                <span class="text-slate-400">
+                    Cambio
+                </span>
+
+                <span
+                id="change-amount"
+                class="text-emerald-400 text-3xl font-black"
+                >
+                    $0
+                </span>
+
+            </div>
+
+            <button
+            onclick="processOrder()"
+            class="w-full bg-red-600 py-4 rounded-2xl font-black mt-5 active:opacity-80"
+            >
+                COBRAR
+            </button>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- STOCK -->
+
+<section id="tab-stock" class="tab p-4 space-y-4">
+
+    <h2 class="text-2xl font-black">
+        Inventario
+    </h2>
+
+    <div id="inventory-list" class="space-y-3"></div>
+
+    <div class="card p-4">
+
+        <p class="text-xs uppercase tracking-widest text-slate-500 mb-3">
+            Nueva cerveza
+        </p>
+
+        <div class="flex gap-2">
+
+            <input
+            type="text"
+            id="new-beer"
+            placeholder="Corona..."
+            class="flex-1 bg-slate-800 rounded-2xl px-4 py-4"
+            >
+
+            <button
+            onclick="addBeer()"
+            class="bg-red-600 px-5 rounded-2xl active:opacity-80"
+            >
+                <i class="fas fa-plus"></i>
+            </button>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- MENU -->
+
+<section id="tab-menu" class="tab p-4 space-y-4">
+
+    <h2 class="text-2xl font-black">
+        Configurar Menú
+    </h2>
+
+    <div class="card p-4 space-y-3">
+
+        <input
+        type="text"
+        id="new-category"
+        placeholder="Nueva categoría"
+        class="w-full bg-slate-800 rounded-2xl px-4 py-4"
+        >
+
+        <button
+        onclick="addCategory()"
+        class="w-full bg-red-600 py-4 rounded-2xl font-black active:opacity-80"
+        >
+            AGREGAR CATEGORÍA
+        </button>
+
+    </div>
+
+    <div class="card p-4 space-y-3">
+
+        <input
+        type="text"
+        id="product-name"
+        placeholder="Nombre producto"
+        class="w-full bg-slate-800 rounded-2xl px-4 py-4"
+        >
+
+        <input
+        type="number"
+        id="product-price"
+        placeholder="Precio"
+        class="w-full bg-slate-800 rounded-2xl px-4 py-4"
+        >
+
+        <select
+        id="product-category"
+        class="w-full bg-slate-800 rounded-2xl px-4 py-4"
+        ></select>
+
+        <button
+        onclick="addProduct()"
+        class="w-full bg-white text-black py-4 rounded-2xl font-black active:opacity-80"
+        >
+            GUARDAR PRODUCTO
+        </button>
+
+    </div>
+
+    <div
+    id="product-list"
+    class="space-y-3"
+    ></div>
+
+</section>
+
+<!-- CORTE -->
+
+<section id="tab-corte" class="tab p-4 space-y-4">
+
+    <div class="card p-5 text-center">
+
+        <p class="text-slate-400 uppercase tracking-widest text-xs">
+            Venta total
+        </p>
+
+        <h1
+        id="corte-total"
+        class="text-6xl font-black mt-3"
+        >
+            $0
+        </h1>
+
+    </div>
+
+    <div class="grid grid-cols-2 gap-3">
+
+        <div class="card p-4 text-center">
+
+            <p class="text-xs text-slate-400 uppercase">
+                Tickets
+            </p>
+
+            <h2
+            id="corte-orders"
+            class="text-4xl font-black mt-2"
+            >
+                0
+            </h2>
+
+        </div>
+
+        <div class="card p-4 text-center">
+
+            <p class="text-xs text-slate-400 uppercase">
+                Promedio
+            </p>
+
+            <h2
+            id="corte-average"
+            class="text-4xl font-black mt-2 text-emerald-400"
+            >
+                $0
+            </h2>
+
+        </div>
+
+    </div>
+
+    <div
+    id="sales-history"
+    class="space-y-3"
+    ></div>
+
+</section>
+
+<!-- NAV -->
+
+<nav class="fixed bottom-4 left-4 right-4 h-16 bg-slate-900 border border-slate-800 rounded-3xl flex justify-around items-center z-50">
+
+    <button
+    onclick="showTab('ventas')"
+    id="nav-ventas"
+    class="nav-active h-12 px-5 rounded-2xl text-sm font-bold"
+    >
+        POS
+    </button>
+
+    <button
+    onclick="showTab('stock')"
+    id="nav-stock"
+    class="h-12 px-5 rounded-2xl text-sm font-bold"
+    >
+        STOCK
+    </button>
+
+    <button
+    onclick="showTab('menu')"
+    id="nav-menu"
+    class="h-12 px-5 rounded-2xl text-sm font-bold"
+    >
+        MENÚ
+    </button>
+
+    <button
+    onclick="showTab('corte')"
+    id="nav-corte"
+    class="h-12 px-5 rounded-2xl text-sm font-bold"
+    >
+        CORTE
+    </button>
+
+</nav>
+
+<!-- MODAL MICHELADA -->
+
+<div id="beer-modal" class="modal">
+
+    <div class="modal-content">
+
+        <h2 class="text-2xl font-black mb-5">
+            Configurar Michelada
+        </h2>
+
+        <select
+        id="modal-beer"
+        class="w-full bg-slate-800 rounded-2xl px-4 py-4 mb-4"
+        ></select>
+
+        <select
+        id="modal-rim"
+        class="w-full bg-slate-800 rounded-2xl px-4 py-4"
+        ></select>
+
+        <button
+        onclick="confirmMichelada()"
+        class="w-full bg-red-600 py-4 rounded-2xl font-black mt-5"
+        >
+            AGREGAR
+        </button>
+
+        <button
+        onclick="closeBeerModal()"
+        class="w-full bg-slate-800 py-4 rounded-2xl font-black mt-3"
+        >
+            CANCELAR
+        </button>
+
+    </div>
+
+</div>
+
+<!-- MODAL TICKET -->
+
+<div id="ticket-modal" class="modal">
+
+    <div class="modal-content">
+
+        <h2 class="text-2xl font-black mb-5">
+            Ticket de Venta
+        </h2>
+
+        <div
+        id="ticket-content"
+        class="bg-slate-950 rounded-2xl p-4 text-sm space-y-2 max-h-80 overflow-y-auto"
+        ></div>
+
+        <div class="grid grid-cols-2 gap-3 mt-5">
+
+            <button
+            id="send-ticket-btn"
+            class="bg-emerald-600 py-4 rounded-2xl font-black active:opacity-80"
+            >
+                WHATSAPP
+            </button>
+
+            <button
+            onclick="closeTicketModal()"
+            class="bg-slate-800 py-4 rounded-2xl font-black active:opacity-80"
+            >
+                CERRAR
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+document.addEventListener(
+'touchmove',
+function(){},
+{passive:true}
+);
+
+let selectedMichelada = null;
+
+let state = {
+
+    beers: JSON.parse(localStorage.getItem('beers')) || [
+
+        {
+            name:'Corona',
+            stock:24
+        },
+
+        {
+            name:'Victoria',
+            stock:12
+        }
+
+    ],
+
+    rims: JSON.parse(localStorage.getItem('rims')) || [
+
+        'Tajín',
+        'Miguelito',
+        'Chamoy'
+    ],
+
+    categories: JSON.parse(localStorage.getItem('categories')) || [
+
+        'Micheladas',
+        'Tacos',
+        'Papas'
+    ],
+
+    menu: JSON.parse(localStorage.getItem('menu')) || [
+
+        {
+            id:1,
+            name:'Michelada Clásica',
+            price:85,
+            category:'Micheladas'
+        },
+
+        {
+            id:2,
+            name:'Tacos Pastor',
+            price:65,
+            category:'Tacos'
+        },
+
+        {
+            id:3,
+            name:'Papas Gajo',
+            price:70,
+            category:'Papas'
+        }
+
+    ],
+
+    order:[],
+
+    sales: JSON.parse(localStorage.getItem('sales')) || []
+
+};
+
+function save(){
+
+    localStorage.setItem('beers',JSON.stringify(state.beers));
+    localStorage.setItem('rims',JSON.stringify(state.rims));
+    localStorage.setItem('categories',JSON.stringify(state.categories));
+    localStorage.setItem('menu',JSON.stringify(state.menu));
+    localStorage.setItem('sales',JSON.stringify(state.sales));
+
+}
+
+function showTab(tab){
+
+    document.querySelectorAll('.tab')
+    .forEach(el=>el.classList.remove('active'));
+
+    document.getElementById(`tab-${tab}`)
+    .classList.add('active');
+
+    document.querySelectorAll('nav button')
+    .forEach(btn=>btn.classList.remove('nav-active'));
+
+    document.getElementById(`nav-${tab}`)
+    .classList.add('nav-active');
+
+}
+
+function renderMenu(){
+
+    const container =
+    document.getElementById('menu-container');
+
+    container.innerHTML =
+    state.categories.map(category=>{
+
+        const items =
+        state.menu.filter(i=>i.category===category);
+
+        if(items.length===0) return '';
+
+        return `
+
+        <div>
+
+            <h2 class="text-red-500 uppercase tracking-widest font-black mb-3">
+                ${category}
+            </h2>
+
+            <div class="grid grid-cols-2 gap-3">
+
+                ${items.map(item=>`
+
+                <button
+                onclick="selectProduct(${item.id})"
+                class="card p-4 text-left active:opacity-80"
+                >
+
+                    <div class="flex justify-between items-center">
+
+                        <div>
+
+                            <p class="text-sm font-bold uppercase">
+                                ${item.name}
+                            </p>
+
+                            <p class="text-emerald-400 font-black mt-2">
+                                $${item.price}
+                            </p>
+
+                        </div>
+
+                        <i class="fas fa-plus text-red-500 text-xl"></i>
+
+                    </div>
+
+                </button>
+
+                `).join('')}
+
+            </div>
+
+        </div>
+
+        `;
+
+    }).join('');
+
+}
+
+function selectProduct(id){
+
+    const item =
+    state.menu.find(i=>i.id===id);
+
+    if(item.category==='Micheladas'){
+
+        selectedMichelada=item;
+
+        openBeerModal();
+
+        return;
+
+    }
+
+    state.order.push(item);
+
+    updateOrder();
+
+}
+
+function openBeerModal(){
+
+    document.getElementById('beer-modal')
+    .classList.add('active');
+
+    document.getElementById('modal-beer')
+    .innerHTML =
+    state.beers.map(beer=>`
+
+    <option value="${beer.name}">
+        ${beer.name}
+    </option>
+
+    `).join('');
+
+    document.getElementById('modal-rim')
+    .innerHTML =
+    state.rims.map(rim=>`
+
+    <option value="${rim}">
+        ${rim}
+    </option>
+
+    `).join('');
+
+}
+
+function closeBeerModal(){
+
+    document.getElementById('beer-modal')
+    .classList.remove('active');
+
+}
+
+function confirmMichelada(){
+
+    const beer =
+    document.getElementById('modal-beer').value;
+
+    const rim =
+    document.getElementById('modal-rim').value;
+
+    const stockBeer =
+    state.beers.find(b=>b.name===beer);
+
+    if(stockBeer.stock<=0){
+
+        toast('Sin stock');
+
+        return;
+
+    }
+
+    state.order.push({
+
+        ...selectedMichelada,
+        beer,
+        rim
+
+    });
+
+    closeBeerModal();
+
+    updateOrder();
+
+}
+
+function updateOrder(){
+
+    const list =
+    document.getElementById('order-list');
+
+    if(state.order.length===0){
+
+        list.innerHTML=`
+        <p class="text-center text-slate-500 py-6">
+            Selecciona productos
+        </p>
+        `;
+
+        document.getElementById('order-total')
+        .innerText='$0';
+
+        return;
+
+    }
+
+    list.innerHTML =
+    state.order.map((item,idx)=>`
+
+    <div class="card-soft p-4 flex justify-between items-center">
+
+        <div>
+
+            <p class="font-bold text-sm uppercase">
+                ${item.name}
+            </p>
+
+            ${item.beer ? `
+            <p class="text-xs text-emerald-400 mt-1">
+                ${item.beer} • ${item.rim}
+            </p>
+            ` : ''}
+
+        </div>
+
+        <div class="flex items-center gap-3">
+
+            <span class="font-black">
+                $${item.price}
+            </span>
+
+            <button
+            onclick="removeOrder(${idx})"
+            class="text-red-500"
+            >
+                <i class="fas fa-trash"></i>
+            </button>
+
+        </div>
+
+    </div>
+
+    `).join('');
+
+    const total =
+    state.order.reduce((a,b)=>a+b.price,0);
+
+    document.getElementById('order-total')
+    .innerText=`$${total}`;
+
+}
+
+function removeOrder(idx){
+
+    state.order.splice(idx,1);
+
+    updateOrder();
+
+}
+
+function clearOrder(){
+
+    state.order=[];
+
+    updateOrder();
+
+}
+
+document.addEventListener('input',e=>{
+
+    if(e.target.id==='cash-input'){
+
+        const total =
+        state.order.reduce((a,b)=>a+b.price,0);
+
+        const cash =
+        parseFloat(e.target.value)||0;
+
+        const change = cash-total;
+
+        document.getElementById('change-amount')
+        .innerText=`$${change>0?change:0}`;
+
+    }
+
+});
+
+function processOrder(){
+
+    if(state.order.length===0){
+
+        toast('Pedido vacío');
+
+        return;
+
+    }
+
+    const total =
+    state.order.reduce((a,b)=>a+b.price,0);
+
+    const cash =
+    parseFloat(
+        document.getElementById('cash-input').value
+    )||0;
+
+    if(cash<total){
+
+        toast('Dinero insuficiente');
+
+        return;
+
+    }
+
+    state.order.forEach(item=>{
+
+        if(item.beer){
+
+            const beer =
+            state.beers.find(
+                b=>b.name===item.beer
+            );
+
+            if(beer){
+                beer.stock--;
+            }
+
+        }
+
+    });
+
+    const sale={
+
+        id:Date.now(),
+
+        items:[...state.order],
+
+        total,
+
+        paid:cash,
+
+        change:cash-total,
+
+        time:new Date().toLocaleTimeString()
+
+    };
+
+    state.sales.push(sale);
+
+    save();
+
+    renderInventory();
+
+    renderCorte();
+
+    showTicketModal(sale);
+
+    clearOrder();
+
+}
+
+function showTicketModal(sale){
+
+    document.getElementById('ticket-modal')
+    .classList.add('active');
+
+    const content =
+    document.getElementById('ticket-content');
+
+    content.innerHTML=`
+
+    <div class="text-center border-b border-slate-800 pb-3 mb-3">
+
+        <h3 class="font-black text-lg">
+            MICHELADAS ROCKERITOS
+        </h3>
+
+        <p class="text-xs text-slate-400 mt-1">
+            ${new Date().toLocaleString()}
+        </p>
+
+    </div>
+
+    ${sale.items.map(item=>`
+
+    <div class="flex justify-between">
+
+        <div>
+
+            <p class="font-bold">
+                ${item.name}
+            </p>
+
+            ${item.beer ? `
+            <p class="text-xs text-emerald-400">
+                ${item.beer} • ${item.rim}
+            </p>
+            ` : ''}
+
+        </div>
+
+        <span>
+            $${item.price}
+        </span>
+
+    </div>
+
+    `).join('')}
+
+    <div class="border-t border-slate-800 mt-4 pt-4 space-y-2">
+
+        <div class="flex justify-between font-black">
+
+            <span>TOTAL</span>
+
+            <span>$${sale.total}</span>
+
+        </div>
+
+        <div class="flex justify-between text-sm">
+
+            <span>PAGÓ</span>
+
+            <span>$${sale.paid}</span>
+
+        </div>
+
+        <div class="flex justify-between text-sm text-emerald-400">
+
+            <span>CAMBIO</span>
+
+            <span>$${sale.change}</span>
+
+        </div>
+
+    </div>
+
+    `;
+
+    document.getElementById('send-ticket-btn')
+    .onclick=()=>sendTicketWhatsApp(sale);
+
+}
+
+function closeTicketModal(){
+
+    document.getElementById('ticket-modal')
+    .classList.remove('active');
+
+}
+
+function sendTicketWhatsApp(sale){
+
+    const number =
+    document.getElementById('client-number').value;
+
+    if(!number){
+
+        toast('Ingresa número');
+
+        return;
+
+    }
+
+    let msg =
+    `🧾 *MICHELADAS ROCKERITOS*\n\n`;
+
+    sale.items.forEach(item=>{
+
+        msg += `• ${item.name}`;
+
+        if(item.beer){
+
+            msg += ` (${item.beer} • ${item.rim})`;
+
+        }
+
+        msg += ` - $${item.price}\n`;
+
+    });
+
+    msg += `\n💵 TOTAL: $${sale.total}`;
+    msg += `\n💰 PAGÓ: $${sale.paid}`;
+    msg += `\n🔁 CAMBIO: $${sale.change}`;
+
+    window.open(
+        `https://wa.me/${number}?text=${encodeURIComponent(msg)}`,
+        '_blank'
+    );
+
+}
+
+function renderInventory(){
+
+    document.getElementById('inventory-list')
+    .innerHTML =
+    state.beers.map((beer,idx)=>`
+
+    <div class="card p-4 flex justify-between items-center">
+
+        <div>
+
+            <h3 class="font-black uppercase">
+                ${beer.name}
+            </h3>
+
+            <p class="text-slate-500 text-xs mt-1">
+                Stock disponible
+            </p>
+
+        </div>
+
+        <div class="flex items-center gap-3">
+
+            <button
+            onclick="changeBeerStock(${idx},-1)"
+            class="w-10 h-10 bg-slate-800 rounded-full"
+            >
+                -
+            </button>
+
+            <span class="text-3xl font-black">
+                ${beer.stock}
+            </span>
+
+            <button
+            onclick="changeBeerStock(${idx},1)"
+            class="w-10 h-10 bg-slate-800 rounded-full"
+            >
+                +
+            </button>
+
+        </div>
+
+    </div>
+
+    `).join('');
+
+}
+
+function changeBeerStock(idx,val){
+
+    state.beers[idx].stock =
+    Math.max(0,state.beers[idx].stock+val);
+
+    save();
+
+    renderInventory();
+
+}
+
+function addBeer(){
+
+    const input =
+    document.getElementById('new-beer');
+
+    if(!input.value.trim()) return;
+
+    state.beers.push({
+
+        name:input.value.trim(),
+        stock:0
+
+    });
+
+    input.value='';
+
+    save();
+
+    renderInventory();
+
+}
+
+function addCategory(){
+
+    const input =
+    document.getElementById('new-category');
+
+    if(!input.value.trim()) return;
+
+    state.categories.push(input.value.trim());
+
+    input.value='';
+
+    save();
+
+    renderMenu();
+
+    renderCategorySelect();
+
+}
+
+function renderCategorySelect(){
+
+    document.getElementById('product-category')
+    .innerHTML =
+    state.categories.map(cat=>`
+
+    <option value="${cat}">
+        ${cat}
+    </option>
+
+    `).join('');
+
+}
+
+function addProduct(){
+
+    const name =
+    document.getElementById('product-name').value;
+
+    const price =
+    parseFloat(
+        document.getElementById('product-price').value
+    );
+
+    const category =
+    document.getElementById('product-category').value;
+
+    if(!name || isNaN(price)){
+
+        toast('Datos incompletos');
+
+        return;
+
+    }
+
+    state.menu.push({
+
+        id:Date.now(),
+        name,
+        price,
+        category
+
+    });
+
+    save();
+
+    renderMenu();
+
+    renderProducts();
+
+    toast('Producto agregado');
+
+}
+
+function renderProducts(){
+
+    document.getElementById('product-list')
+    .innerHTML =
+    state.menu.map((item,idx)=>`
+
+    <div class="card p-4 flex justify-between items-center">
+
+        <div>
+
+            <h3 class="font-bold uppercase">
+                ${item.name}
+            </h3>
+
+            <p class="text-xs text-slate-500 mt-1">
+                ${item.category} • $${item.price}
+            </p>
+
+        </div>
+
+        <button
+        onclick="removeProduct(${idx})"
+        class="text-red-500"
+        >
+            <i class="fas fa-trash"></i>
+        </button>
+
+    </div>
+
+    `).join('');
+
+}
+
+function removeProduct(idx){
+
+    state.menu.splice(idx,1);
+
+    save();
+
+    renderMenu();
+
+    renderProducts();
+
+}
+
+function renderCorte(){
+
+    const total =
+    state.sales.reduce((a,b)=>a+b.total,0);
+
+    document.getElementById('corte-total')
+    .innerText=`$${total}`;
+
+    document.getElementById('corte-orders')
+    .innerText=state.sales.length;
+
+    const avg =
+    state.sales.length
+    ? (total/state.sales.length).toFixed(1)
+    : 0;
+
+    document.getElementById('corte-average')
+    .innerText=`$${avg}`;
+
+    document.getElementById('sales-history')
+    .innerHTML =
+
+    `
+
+    <button
+    onclick="resetSales()"
+    class="w-full bg-red-600 py-4 rounded-2xl font-black mb-4 active:opacity-80"
+    >
+        BORRAR CIERRE
+    </button>
+
+    `
+
+    +
+
+    state.sales.map((sale,index)=>`
+
+    <div class="card p-4">
+
+        <div class="flex justify-between mb-3">
+
+            <span class="font-black">
+                Venta ${index+1}
+            </span>
+
+            <span class="text-emerald-400 font-black">
+                $${sale.total}
+            </span>
+
+        </div>
+
+        ${sale.items.map(item=>`
+
+        <div class="flex justify-between text-sm mt-2">
+
+            <span>
+                ${item.name}
+            </span>
+
+            <span>
+                $${item.price}
+            </span>
+
+        </div>
+
+        `).join('')}
+
+        <div class="flex justify-end mt-4">
+
+            <button
+            onclick="deleteSale(${sale.id})"
+            class="bg-red-600 px-4 py-2 rounded-xl text-sm font-bold active:opacity-80"
+            >
+                ELIMINAR
+            </button>
+
+        </div>
+
+    </div>
+
+    `).join('');
+
+}
+
+function deleteSale(id){
+
+    if(!confirm('¿Eliminar venta?')) return;
+
+    state.sales =
+    state.sales.filter(
+        sale=>sale.id!==id
+    );
+
+    save();
+
+    renderCorte();
+
+    toast('Venta eliminada');
+
+}
+
+function resetSales(){
+
+    if(!confirm('¿Borrar todo el cierre?')) return;
+
+    state.sales=[];
+
+    save();
+
+    renderCorte();
+
+    toast('Cierre eliminado');
+
+}
+
+function shareMenuWhatsApp(){
+
+    const number =
+    document.getElementById('client-number').value;
+
+    if(!number){
+
+        toast('Ingresa número');
+
+        return;
+
+    }
+
+    let msg =
+    `🍻 MICHELADAS ROCKERITOS 🍻\n\n`;
+
+    state.categories.forEach(cat=>{
+
+        msg += `${cat.toUpperCase()}\n`;
+
+        state.menu
+        .filter(i=>i.category===cat)
+        .forEach(item=>{
+
+            msg += `• ${item.name} - $${item.price}\n`;
+
+        });
+
+        msg += `\n`;
+
+    });
+
+    window.open(
+        `https://wa.me/${number}?text=${encodeURIComponent(msg)}`,
+        '_blank'
+    );
+
+}
+
+function toast(text){
+
+    const div =
+    document.createElement('div');
+
+    div.className =
+    "fixed top-24 left-1/2 -translate-x-1/2 bg-red-600 px-6 py-4 rounded-2xl z-[9999] text-sm font-black";
+
+    div.innerText=text;
+
+    document.body.appendChild(div);
+
+    setTimeout(()=>{
+        div.remove();
+    },2000);
+
+}
+
+document.getElementById('current-date')
+.innerText =
+new Date().toLocaleDateString(
+'es-MX',
+{
+    weekday:'long',
+    day:'numeric',
+    month:'short'
+}
+);
+
+renderMenu();
+renderInventory();
+renderCategorySelect();
+renderProducts();
+renderCorte();
+
+</script>
+
+</body>
+</html>
